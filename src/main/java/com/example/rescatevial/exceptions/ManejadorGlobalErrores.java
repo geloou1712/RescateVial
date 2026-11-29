@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
@@ -44,6 +45,12 @@ public class ManejadorGlobalErrores {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorRespuesta> manejarConflicto(HttpServletRequest solicitud) {
         return crearRespuesta(HttpStatus.CONFLICT, "Los datos ya existen o no cumplen las restricciones de la base", solicitud);
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ErrorRespuesta> manejarBaseNoDisponible(HttpServletRequest solicitud) {
+        return crearRespuesta(HttpStatus.SERVICE_UNAVAILABLE,
+                "No se pudo completar la operación en la base de datos. Intenta de nuevo", solicitud);
     }
 
     private ResponseEntity<ErrorRespuesta> crearRespuesta(HttpStatusCode estado, String mensaje,
