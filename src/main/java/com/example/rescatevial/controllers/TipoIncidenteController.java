@@ -2,53 +2,28 @@ package com.example.rescatevial.controllers;
 
 import com.example.rescatevial.dto.CrearTipoIncidenteDTO;
 import com.example.rescatevial.models.TipoIncidente;
+import com.example.rescatevial.security.RequiereRol;
 import com.example.rescatevial.services.TipoIncidenteService;
+import jakarta.validation.Valid;
+import java.net.URI;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/tipos-incidente")
+@RequiereRol({"CIUDADANO", "OPERADOR", "ADMINISTRADOR"})
 public class TipoIncidenteController {
-
     private final TipoIncidenteService servicio;
-
-    public TipoIncidenteController(TipoIncidenteService servicio) {
-        this.servicio = servicio;
-    }
-
+    public TipoIncidenteController(TipoIncidenteService servicio) { this.servicio = servicio; }
     @GetMapping
-    public List<TipoIncidente> listar() {
-        return servicio.listar();
-    }
-
+    public List<TipoIncidente> listar() { return servicio.listar(); }
     @GetMapping("/{id}")
-    public ResponseEntity<TipoIncidente> buscarPorId(@PathVariable long id) {
-        return servicio.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
+    public TipoIncidente buscarPorId(@PathVariable long id) { return servicio.buscarPorId(id); }
     @PostMapping
-    public ResponseEntity<TipoIncidente> crear(
-            @RequestBody CrearTipoIncidenteDTO datos
-    ) {
-        if (datos.nombre() == null || datos.nombre().isBlank()
-                || datos.descripcion() == null || datos.descripcion().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "El nombre y la descripción son obligatorios"
-            );
-        }
-
-        TipoIncidente nuevo = servicio.crear(datos);
-        return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
+    @RequiereRol("ADMINISTRADOR")
+    public ResponseEntity<TipoIncidente> crear(@Valid @RequestBody CrearTipoIncidenteDTO datos) {
+        TipoIncidente tipo = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/api/tipos-incidente/" + tipo.id())).body(tipo);
     }
 }
