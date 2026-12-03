@@ -46,4 +46,22 @@ public class IncidenteRepository {
     public Optional<Incidente> buscarPorId(long id) {
         return jdbc.query(SELECT + " WHERE id = ?", MAPPER, id).stream().findFirst();
     }
+
+    public boolean operadorActivo(long id) {
+        return !jdbc.queryForList("""
+            SELECT u.id FROM public.usuarios u JOIN public.roles r ON r.id_rol = u.id_rol
+            WHERE u.id = ? AND u.estado = 'ACTIVO' AND r.nombre_rol = 'OPERADOR' AND r.estado = 'ACTIVO'
+            FOR SHARE OF u, r
+            """, Long.class, id).isEmpty();
+    }
+
+    public Optional<Incidente> buscarPorIdParaActualizar(long id) {
+        // Compartido con el cierre/transiciones: conserva el estado hasta terminar la transacción.
+        return jdbc.query(SELECT + " WHERE id = ? FOR UPDATE", MAPPER, id).stream().findFirst();
+    }
+
+    public Incidente actualizarPrioridad(long id, String prioridad) {
+        return jdbc.queryForObject("UPDATE public.incidentes SET prioridad = ? WHERE id = ? RETURNING " + CAMPOS,
+                MAPPER, prioridad, id);
+    }
 }
