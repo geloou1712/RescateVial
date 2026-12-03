@@ -50,4 +50,13 @@ public class AsignacionRepository {
     public Optional<Asignacion> buscarPorId(long id) {
         return jdbc.query(SELECT + " WHERE a.id = ?", MAPPER, id).stream().findFirst();
     }
+
+    public Optional<Asignacion> buscarPorIdParaActualizar(long id) {
+        return jdbc.query(SELECT + " WHERE a.id = ? FOR UPDATE", MAPPER, id).stream().findFirst();
+    }
+
+    public Asignacion actualizarEstado(long id, String estado, String motivoCancelacion) {
+        return jdbc.queryForObject("UPDATE public.asignaciones AS a SET estado = ?, motivo_cancelacion = ? WHERE a.id = ? RETURNING " + CAMPOS,
+                MAPPER, estado, motivoCancelacion, id);
+    }
 }

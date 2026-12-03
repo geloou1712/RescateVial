@@ -550,6 +550,144 @@
             "url": "{{baseUrl}}/api/asignaciones?incidenteId={{incidenteId}}"
           },
           "response": []
+        },
+        {
+          "name": "Iniciar atención (OPERADOR, local)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Estado e identidad de asignación\", function () { const a = pm.response.json(); pm.expect(a.estado).to.eql(\"EN_ATENCION\"); pm.expect(a).to.have.property(\"id\"); pm.expect(a).to.have.property(\"incidenteId\"); pm.expect(a).to.have.property(\"unidadId\"); pm.expect(a).to.have.property(\"operadorId\"); pm.expect(a).to.have.property(\"fechaHoraAsignacion\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/asignaciones/{{asignacionId}}/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_ATENCION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo OPERADOR activo. Ejecutar con datos ficticios y baseUrl local. No cambia estado del incidente; conserva historial. Consultar docs/estados-asignacion.md antes de reintentar. No probado/publicado en Render."
+          },
+          "response": []
+        },
+        {
+          "name": "Finalizar asignación (OPERADOR, local)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Estado e identidad de asignación\", function () { const a = pm.response.json(); pm.expect(a.estado).to.eql(\"FINALIZADA\"); pm.expect(a).to.have.property(\"id\"); pm.expect(a).to.have.property(\"incidenteId\"); pm.expect(a).to.have.property(\"unidadId\"); pm.expect(a).to.have.property(\"operadorId\"); pm.expect(a).to.have.property(\"fechaHoraAsignacion\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/asignaciones/{{asignacionId}}/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"FINALIZADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo OPERADOR activo. Ejecutar con datos ficticios y baseUrl local. No cambia estado del incidente; conserva historial. Consultar docs/estados-asignacion.md antes de reintentar. No probado/publicado en Render."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar asignación (OPERADOR, local)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Estado e identidad de asignación\", function () { const a = pm.response.json(); pm.expect(a.estado).to.eql(\"CANCELADA\"); pm.expect(a).to.have.property(\"id\"); pm.expect(a).to.have.property(\"incidenteId\"); pm.expect(a).to.have.property(\"unidadId\"); pm.expect(a).to.have.property(\"operadorId\"); pm.expect(a).to.have.property(\"fechaHoraAsignacion\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/asignaciones/{{asignacionId}}/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"La unidad debe atender otra emergencia\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo OPERADOR activo. Ejecutar con datos ficticios y baseUrl local. No cambia estado del incidente; conserva historial. Consultar docs/estados-asignacion.md antes de reintentar. No probado/publicado en Render."
+          },
+          "response": []
         }
       ]
     },
@@ -797,6 +935,11 @@
       "key": "unidadId",
       "value": "",
       "description": "ID obtenido de GET /api/unidades/disponibles del entorno actual."
+    },
+    {
+      "key": "asignacionId",
+      "value": "",
+      "description": "ID de asignación de prueba local; no usar producción sin autorización."
     }
   ]
 }

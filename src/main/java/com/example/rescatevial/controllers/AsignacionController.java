@@ -1,6 +1,7 @@
 package com.example.rescatevial.controllers;
 
 import com.example.rescatevial.dto.CrearAsignacionDTO;
+import com.example.rescatevial.dto.ActualizarEstadoAsignacionDTO;
 import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.models.Asignacion;
 import com.example.rescatevial.security.RequiereRol;
@@ -24,6 +25,15 @@ public class AsignacionController {
     public Asignacion buscarPorId(@PathVariable long id, @RequestAttribute("usuario") UsuarioToken usuario) {
         return servicio.buscarPorId(id, usuario);
     }
+
+    @PutMapping("/{id}/estado")
+    @RequiereRol("OPERADOR")
+    public Asignacion actualizarEstado(@PathVariable long id,
+            @Valid @RequestBody ActualizarEstadoAsignacionDTO datos,
+            @RequestAttribute("usuario") UsuarioToken usuario) {
+        return servicio.actualizarEstado(id, datos, usuario);
+    }
+
     @PostMapping
     @RequiereRol("OPERADOR")
     public ResponseEntity<Asignacion> crear(@Valid @RequestBody CrearAsignacionDTO datos,
