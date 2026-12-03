@@ -1,11 +1,6 @@
 package com.example.rescatevial.models;
 
-public record Asignacion (
-    Long id,
-    Long incidenteId,
-    Long unidadId,
-    String fechaHoraAsignacion,
-    String estado
-){
+import java.time.OffsetDateTime;
 
-}
+public record Asignacion(Long id, Long incidenteId, Long unidadId,
+        OffsetDateTime fechaHoraAsignacion, String estado, Long operadorId, String motivoCancelacion) {}

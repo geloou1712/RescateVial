@@ -421,6 +421,16 @@
                 "api",
                 "asignaciones"
               ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -453,6 +463,16 @@
                 "asignaciones",
                 "1"
               ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -482,7 +502,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"incidenteId\": 1,\n  \"unidadId\": 1,\n  \"fechaHoraAsignacion\": \"2026-11-13T10:30:00\",\n  \"estado\": \"PENDIENTE\"\n}",
+              "raw": "{\n  \"incidenteId\": {{incidenteId}},\n  \"unidadId\": {{unidadId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -498,7 +518,36 @@
                 "api",
                 "asignaciones"
               ]
+            },
+            "description": "Solo OPERADOR activo; prioridad requerida. Una petición por unidad. Fecha/operador/ASIGNADA fijados por servidor; 201 + Location. Ver docs/asignaciones-incidente.md.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar por incidente (propiedad validada)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/asignaciones?incidenteId={{incidenteId}}"
           },
           "response": []
         }
@@ -568,6 +617,25 @@
                 "unidades"
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Disponibles desde PostgreSQL (OPERADOR o ADMINISTRADOR)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/unidades/disponibles",
+            "description": "Solo OPERATIVA sin ASIGNADA/EN_ATENCION. Puede devolver []. IDs reales de PostgreSQL; no son los ejemplos en memoria."
           },
           "response": []
         }
@@ -724,6 +792,11 @@
       "key": "incidenteId",
       "value": "",
       "description": "ID de un incidente existente del entorno elegido; usar cuenta operadora para prioridad."
+    },
+    {
+      "key": "unidadId",
+      "value": "",
+      "description": "ID obtenido de GET /api/unidades/disponibles del entorno actual."
     }
   ]
 }
