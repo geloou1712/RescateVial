@@ -343,6 +343,51 @@
             "description": "Solo CIUDADANO activo. tipoIncidenteId debe existir y estar activo en PostgreSQL. El servidor fija identidad, estado, prioridad y fecha. Esperado: 201 con Location."
           },
           "response": []
+        },
+        {
+          "name": "Actualizar prioridad (OPERADOR)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/incidentes/{{incidenteId}}/prioridad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidentes",
+                "{{incidenteId}}",
+                "prioridad"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prioridad\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo OPERADOR activo. BAJA/MEDIA/ALTA; PENDIENTE o EN_ATENCION. Devuelve 200 e incidente completo; 409 cerrado. Ver docs/prioridad-incidente.md. Usar baseUrl local mientras no esté desplegado."
+          },
+          "response": []
         }
       ]
     },
@@ -674,6 +719,11 @@
       "key": "token",
       "value": "",
       "description": "Configurar localmente; no guardar tokens reales en Git."
+    },
+    {
+      "key": "incidenteId",
+      "value": "",
+      "description": "ID de un incidente existente del entorno elegido; usar cuenta operadora para prioridad."
     }
   ]
 }

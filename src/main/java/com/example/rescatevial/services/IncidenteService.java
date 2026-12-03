@@ -1,5 +1,6 @@
 package com.example.rescatevial.services;
 import com.example.rescatevial.dto.CrearIncidenteDTO;
+import com.example.rescatevial.dto.ActualizarPrioridadDTO;
 import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.models.Incidente;
 import com.example.rescatevial.repositories.IncidenteRepository;
@@ -34,6 +35,25 @@ public class IncidenteService {
         return cola.aLista();
     }
     public Optional<Incidente> buscarPorId(long id) { return incidentes.buscarPorId(id); }
+
+    @Transactional
+    public Incidente actualizarPrioridad(long id, ActualizarPrioridadDTO datos, UsuarioToken usuario) {
+        if (!"OPERADOR".equals(usuario.role()) || !incidentes.operadorActivo(usuario.id())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Se requiere una cuenta operadora activa para modificar la prioridad");
+        }
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del incidente debe ser positivo");
+        }
+        Incidente incidente = incidentes.buscarPorIdParaActualizar(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "El incidente no existe"));
+        if (!"PENDIENTE".equals(incidente.estado()) && !"EN_ATENCION".equals(incidente.estado())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La prioridad solo puede modificarse en incidentes PENDIENTE o EN_ATENCION");
+        }
+        return incidentes.actualizarPrioridad(id, datos.prioridad());
+    }
+
     public Incidente detalle(long id, UsuarioToken usuario) {
         Incidente incidente = buscarPorId(id).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "El incidente no existe"));
