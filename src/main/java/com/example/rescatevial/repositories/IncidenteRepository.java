@@ -1,5 +1,6 @@
 package com.example.rescatevial.repositories;
 import com.example.rescatevial.dto.CrearIncidenteDTO;
+import com.example.rescatevial.dto.EditarIncidenteDTO;
 import com.example.rescatevial.models.Incidente;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -25,6 +26,15 @@ public class IncidenteRepository {
             RETURNING
             """ + CAMPOS, MAPPER, datos.descripcion().strip(), datos.latitud(), datos.longitud(), usuarioId, datos.tipoIncidenteId());
     }
+    public Incidente editar(long id, EditarIncidenteDTO datos) {
+        // Lista explícita: conserva prioridad, estado, identidad y fecha del reporte.
+        return jdbc.queryForObject("""
+            UPDATE public.incidentes
+            SET descripcion = ?, latitud = ?, longitud = ?, tipo_incidente_id = ?
+            WHERE id = ? RETURNING
+            """ + CAMPOS, MAPPER, datos.descripcion().strip(), datos.latitud(), datos.longitud(), datos.tipoIncidenteId(), id);
+    }
+
     public boolean tipoActivo(long id) {
         // Evita eliminar o desactivar el tipo entre validación e INSERT.
         return !jdbc.queryForList("SELECT id FROM public.tipos_incidente WHERE id = ? AND activo = TRUE FOR SHARE", Long.class, id).isEmpty();
