@@ -64,4 +64,23 @@ public class IncidenteRepository {
         return jdbc.queryForObject("UPDATE public.incidentes SET prioridad = ? WHERE id = ? RETURNING " + CAMPOS,
                 MAPPER, prioridad, id);
     }
+
+    public boolean tieneAsignacionesActivas(long incidenteId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM public.asignaciones
+                WHERE incidente_id = ? AND estado IN ('ASIGNADA', 'EN_ATENCION'))
+            """, Boolean.class, incidenteId));
+    }
+
+    public boolean tieneAsignacionFinalizada(long incidenteId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM public.asignaciones
+                WHERE incidente_id = ? AND estado = 'FINALIZADA')
+            """, Boolean.class, incidenteId));
+    }
+
+    public Incidente actualizarEstado(long id, String estado, String motivoCancelacion) {
+        return jdbc.queryForObject("UPDATE public.incidentes SET estado = ?, motivo_cancelacion = ? WHERE id = ? RETURNING " + CAMPOS,
+                MAPPER, estado, motivoCancelacion, id);
+    }
 }
