@@ -1,5 +1,6 @@
 package com.example.rescatevial.services;
 import com.example.rescatevial.dto.CrearIncidenteDTO;
+import com.example.rescatevial.dto.EditarIncidenteDTO;
 import com.example.rescatevial.dto.ActualizarPrioridadDTO;
 import com.example.rescatevial.dto.ActualizarEstadoIncidenteDTO;
 import com.example.rescatevial.dto.UsuarioToken;
@@ -27,6 +28,32 @@ public class IncidenteService {
         }
         return incidentes.crear(datos, usuario.id());
     }
+    @Transactional
+    public Incidente editar(long id, EditarIncidenteDTO datos, UsuarioToken usuario) {
+        if (!"CIUDADANO".equals(usuario.role())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para esta acción");
+        }
+        if (!incidentes.ciudadanoActivo(usuario.id())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "La cuenta no está activa o su rol cambió");
+        }
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del incidente debe ser positivo");
+        }
+        // Releer bajo el mismo bloqueo de prioridad, asignaciones y cierre.
+        Incidente actual = incidentes.buscarPorIdParaActualizar(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "El incidente no existe"));
+        if (actual.usuarioId() != usuario.id()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para editar este incidente");
+        }
+        if (!"PENDIENTE".equals(actual.estado())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden editar incidentes PENDIENTE");
+        }
+        if (!incidentes.tipoActivo(datos.tipoIncidenteId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El tipo de incidente no existe o está inactivo");
+        }
+        return incidentes.editar(id, datos);
+    }
+
     public List<Incidente> listar(UsuarioToken usuario) {
         return "CIUDADANO".equals(usuario.role()) ? incidentes.listarPropios(usuario.id()) : incidentes.listar();
     }

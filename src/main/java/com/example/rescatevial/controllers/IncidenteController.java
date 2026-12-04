@@ -1,5 +1,6 @@
 package com.example.rescatevial.controllers;
 import com.example.rescatevial.dto.CrearIncidenteDTO;
+import com.example.rescatevial.dto.EditarIncidenteDTO;
 import com.example.rescatevial.dto.ActualizarPrioridadDTO;
 import com.example.rescatevial.dto.ActualizarEstadoIncidenteDTO;
 import com.example.rescatevial.dto.UsuarioToken;
@@ -25,6 +26,13 @@ public class IncidenteController {
     @GetMapping("/{id}")
     public Incidente buscarPorId(@PathVariable long id, @RequestAttribute("usuario") UsuarioToken usuario) {
         return servicio.detalle(id, usuario);
+    }
+
+    @PutMapping("/{id}")
+    @RequiereRol("CIUDADANO")
+    public Incidente editar(@PathVariable long id, @Valid @RequestBody EditarIncidenteDTO datos,
+            @RequestAttribute("usuario") UsuarioToken usuario) {
+        return servicio.editar(id, datos, usuario);
     }
 
     @PutMapping("/{id}/prioridad")
