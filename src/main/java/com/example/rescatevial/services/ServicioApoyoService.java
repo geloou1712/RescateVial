@@ -1,11 +1,13 @@
 package com.example.rescatevial.services;
 
 import com.example.rescatevial.dto.CrearServicioApoyoDTO;
+import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.models.ServicioApoyo;
 import com.example.rescatevial.structures.ListaEnlazada;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ServicioApoyoService {
@@ -14,8 +16,10 @@ public class ServicioApoyoService {
             new ListaEnlazada<>();
 
     private long siguienteId = 4;
+    private final CuentaActivaService cuentas;
 
-    public ServicioApoyoService() {
+    public ServicioApoyoService(CuentaActivaService cuentas) {
+        this.cuentas = cuentas;
         servicios.agregar(new ServicioApoyo(
                 1L, "Ambulancia",
                 "Atención médica prehospitalaria", "911"
@@ -40,7 +44,9 @@ public class ServicioApoyoService {
                 .findFirst();
     }
 
-    public synchronized ServicioApoyo crear(CrearServicioApoyoDTO datos) {
+    @Transactional
+    public synchronized ServicioApoyo crear(CrearServicioApoyoDTO datos, UsuarioToken usuario) {
+        cuentas.validar(usuario);
         ServicioApoyo servicio = new ServicioApoyo(
                 siguienteId++,
                 datos.nombre(),
