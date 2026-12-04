@@ -1,6 +1,7 @@
 package com.example.rescatevial.controllers;
 import com.example.rescatevial.dto.CrearIncidenteDTO;
 import com.example.rescatevial.dto.ActualizarPrioridadDTO;
+import com.example.rescatevial.dto.ActualizarEstadoIncidenteDTO;
 import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.models.Incidente;
 import com.example.rescatevial.security.RequiereRol;
@@ -32,6 +33,14 @@ public class IncidenteController {
             @Valid @RequestBody ActualizarPrioridadDTO datos,
             @RequestAttribute("usuario") UsuarioToken usuario) {
         return servicio.actualizarPrioridad(id, datos, usuario);
+    }
+
+    @PutMapping("/{id}/estado")
+    @RequiereRol("OPERADOR")
+    public Incidente actualizarEstado(@PathVariable long id,
+            @Valid @RequestBody ActualizarEstadoIncidenteDTO datos,
+            @RequestAttribute("usuario") UsuarioToken usuario) {
+        return servicio.actualizarEstado(id, datos, usuario);
     }
 
     @PostMapping
