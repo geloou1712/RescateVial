@@ -1,6 +1,7 @@
 package com.example.rescatevial.controllers;
 
 import com.example.rescatevial.dto.CrearServicioApoyoDTO;
+import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.models.ServicioApoyo;
 import com.example.rescatevial.services.ServicioApoyoService;
 import java.util.List;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -38,7 +40,7 @@ public class ServicioApoyoController {
 
     @PostMapping
     public ResponseEntity<ServicioApoyo> crear(
-            @RequestBody CrearServicioApoyoDTO datos
+            @RequestBody CrearServicioApoyoDTO datos, @RequestAttribute("usuario") UsuarioToken usuario
     ) {
         if (datos.nombre() == null || datos.nombre().isBlank()
                 || datos.descripcion() == null || datos.descripcion().isBlank()
@@ -49,7 +51,7 @@ public class ServicioApoyoController {
             );
         }
 
-        ServicioApoyo nuevo = servicio.crear(datos);
+        ServicioApoyo nuevo = servicio.crear(datos, usuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
     }
 }

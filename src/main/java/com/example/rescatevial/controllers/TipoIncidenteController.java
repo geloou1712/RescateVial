@@ -1,6 +1,7 @@
 package com.example.rescatevial.controllers;
 
 import com.example.rescatevial.dto.CrearTipoIncidenteDTO;
+import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.models.TipoIncidente;
 import com.example.rescatevial.security.RequiereRol;
 import com.example.rescatevial.services.TipoIncidenteService;
@@ -22,8 +23,9 @@ public class TipoIncidenteController {
     public TipoIncidente buscarPorId(@PathVariable long id) { return servicio.buscarPorId(id); }
     @PostMapping
     @RequiereRol("ADMINISTRADOR")
-    public ResponseEntity<TipoIncidente> crear(@Valid @RequestBody CrearTipoIncidenteDTO datos) {
-        TipoIncidente tipo = servicio.crear(datos);
+    public ResponseEntity<TipoIncidente> crear(@Valid @RequestBody CrearTipoIncidenteDTO datos,
+            @RequestAttribute("usuario") UsuarioToken usuario) {
+        TipoIncidente tipo = servicio.crear(datos, usuario);
         return ResponseEntity.created(URI.create("/api/tipos-incidente/" + tipo.id())).body(tipo);
     }
 }
