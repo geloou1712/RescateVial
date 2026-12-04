@@ -1,6 +1,7 @@
 package com.example.rescatevial.controllers;
 
 import com.example.rescatevial.dto.CrearUsuarioDTO;
+import com.example.rescatevial.dto.UsuarioToken;
 import com.example.rescatevial.dto.UsuarioAdministrativoResponse;
 import com.example.rescatevial.security.RequiereRol;
 import com.example.rescatevial.security.Roles;
@@ -29,8 +30,9 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioAdministrativoResponse> crear(@Valid @RequestBody CrearUsuarioDTO datos) {
-        var usuario = servicio.crear(datos);
+    public ResponseEntity<UsuarioAdministrativoResponse> crear(@Valid @RequestBody CrearUsuarioDTO datos,
+            @RequestAttribute("usuario") UsuarioToken actor) {
+        var usuario = servicio.crear(datos, actor);
         return ResponseEntity.created(URI.create("/api/usuarios/" + usuario.id())).body(usuario);
     }
 }

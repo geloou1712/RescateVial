@@ -26,6 +26,6 @@ public class AuthController {
 
     @GetMapping("/yo")
     public UsuarioResponse yo(@RequestAttribute("usuario") UsuarioToken usuario) {
-        return auth.yo(usuario.id());
+        return auth.yo(usuario);
     }
 }

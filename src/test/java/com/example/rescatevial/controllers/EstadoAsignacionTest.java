@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties={"spring.config.import=", "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration", "jwt.secreto=secreto-exclusivo-pruebas-estados", "jwt.expiracion-horas=1", "app.cors.origenes=https://rescatevialfr.vercel.app"})
-class EstadoAsignacionTest {
+class EstadoAsignacionTest extends com.example.rescatevial.support.CuentaAutorizadaTest {
     @MockitoBean JdbcTemplate jdbc;
     @MockitoBean AsignacionRepository asignaciones;
     @MockitoBean IncidenteRepository incidentes;

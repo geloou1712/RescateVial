@@ -3,6 +3,7 @@ package com.example.rescatevial.services;
 import com.example.rescatevial.dto.*;
 import com.example.rescatevial.models.Usuario;
 import com.example.rescatevial.repositories.UsuarioRepository;
+import com.example.rescatevial.repositories.CuentaRepository;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,7 +26,13 @@ class AuthServiceTest {
     }
     private final UsuariosPrueba usuarios = new UsuariosPrueba();
     private final JwtService jwt = new JwtService("secreto-de-pruebas-locales-sin-cuentas-reales", 1);
-    private final AuthService auth = new AuthService(usuarios, jwt);
+    private final CuentaRepository cuentas = new CuentaRepository(null) {
+        @Override public boolean bloquearRolActivo(String rol) { return "CIUDADANO".equals(rol); }
+        @Override public boolean cuentaActivaConRol(int id, String rol) {
+            return usuarios.buscarPorId(id).filter(u->"ACTIVO".equals(u.estado())&&u.rol().equals(rol)).isPresent();
+        }
+    };
+    private final AuthService auth = new AuthService(usuarios, jwt, cuentas);
 
     @Test void registraConHashYFormatoCompatibleConElFrontend() {
         var respuesta = auth.registrar(new RegistroRequest(" Ana Prueba ", " ANA@EXAMPLE.INVALID ", "clave123", " ciudadano "));
@@ -50,7 +57,7 @@ class AuthServiceTest {
     @Test void asignaRolPorDefectoYRechazaDuplicadosYRolesDesconocidos() {
         assertEquals("ciudadano", auth.registrar(new RegistroRequest("Ana", "ana@example.invalid", "clave123", null)).role());
         assertEquals(409, assertThrows(ResponseStatusException.class, () -> auth.registrar(new RegistroRequest("Ana", "ANA@example.invalid", "clave123", "ciudadano"))).getStatusCode().value());
-        assertEquals(400, assertThrows(ResponseStatusException.class, () -> auth.registrar(new RegistroRequest("Ana", "otra@example.invalid", "clave123", "inexistente"))).getStatusCode().value());
+        assertEquals(403, assertThrows(ResponseStatusException.class, () -> auth.registrar(new RegistroRequest("Ana", "otra@example.invalid", "clave123", "inexistente"))).getStatusCode().value());
     }
 
     @Test void loginValidaCredencialesRolYToken() {
@@ -67,6 +74,6 @@ class AuthServiceTest {
         var usuario = usuarios.buscarPorId(respuesta.id()).orElseThrow();
         usuarios.datos.put(usuario.id(), new Usuario(usuario.id(), usuario.nombre(), usuario.correo(), usuario.contrasenaHash(), "INACTIVO", usuario.rol()));
         assertEquals(403, assertThrows(ResponseStatusException.class, () -> auth.login(new LoginRequest(usuario.correo(), "clave123", null))).getStatusCode().value());
-        assertEquals(401, assertThrows(ResponseStatusException.class, () -> auth.yo(usuario.id())).getStatusCode().value());
+        assertEquals(403, assertThrows(ResponseStatusException.class, () -> auth.yo(new UsuarioToken(usuario.id(),usuario.rol()))).getStatusCode().value());
     }
 }

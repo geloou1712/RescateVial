@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties={"spring.config.import=", "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
         "jwt.secreto=secreto-ficticio-edicion-local", "jwt.expiracion-horas=1", "app.cors.origenes=https://rescatevialfr.vercel.app"})
-class EdicionIncidenteTest {
+class EdicionIncidenteTest extends com.example.rescatevial.support.CuentaAutorizadaTest {
     @MockitoBean JdbcTemplate jdbc;
     @MockitoBean IncidenteRepository repo;
     @Autowired WebApplicationContext context;
