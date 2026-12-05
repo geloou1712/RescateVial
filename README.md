@@ -18,7 +18,7 @@ API para registrar y consultar usuarios, incidentes y asignaciones de un sistema
 2. Ajusta en `.env` `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` según tu instalación local de PostgreSQL. La URL de ejemplo apunta a una base llamada `rescatevial`.
 3. No subas `.env` a Git: está excluido en `.gitignore`. El archivo `.env.example` muestra los nombres de las variables sin guardar contraseñas.
 
-Spring carga `.env` desde la raíz al iniciar la aplicación. Configura también `JWT_SECRET`, `JWT_EXPIRACION_HORAS` (8 por defecto) y `CORS_ORIGENES`. Para Neon usa una URL JDBC con `sslmode=require&channelBinding=require`. El esquema inicial está en `sql/001_roles_usuarios.sql`: se aplica una sola vez a una base nueva. En la base de desarrollo RescateVial ya está aplicado.
+Spring carga `.env` desde la raíz al iniciar la aplicación. Configura también `JWT_SECRET`, `JWT_EXPIRACION_HORAS` (8 por defecto) y `CORS_ORIGENES`. Para Neon usa una URL JDBC con `sslmode=require&channelBinding=require`. En una base nueva aplica, en orden, `sql/001_roles_usuarios.sql`, `sql/002_operacion_rescatevial.sql` y `sql/003_catalogo_tipos_unidad.sql`. La última migración agrega los tipos iniciales de unidad y puede volver a ejecutarse sin duplicarlos.
 
 ## Ejecutar
 
@@ -59,9 +59,10 @@ Los incidentes con estado `PENDIENTE` se agregan a una cola propia basada en nod
 - **Usuarios:** `GET /api/usuarios`, `GET /api/usuarios/{id}`, `POST /api/usuarios`
 - **Incidentes:** `GET /api/incidentes`, `GET /api/incidentes/{id}`, `POST /api/incidentes`, `GET /api/incidentes/pendientes`
 - **Asignaciones:** `GET /api/asignaciones`, `GET /api/asignaciones/{id}`, `POST /api/asignaciones`
-- **Tipos de incidente:** `GET /api/tipos-incidente`, `GET /api/tipos-incidente/{id}`, `POST /api/tipos-incidente`
-- **Unidades:** `GET /api/unidades`, `GET /api/unidades/{id}`, `POST /api/unidades`
-- **Servicios de apoyo:** `GET /api/servicios-apoyo`, `GET /api/servicios-apoyo/{id}`, `POST /api/servicios-apoyo`
+- **Tipos de incidente:** `GET /api/tipos-incidente`, `GET /api/tipos-incidente/{id}`, `POST`, `PUT` y desactivación lógica con `DELETE /api/tipos-incidente/{id}`
+- **Tipos de unidad:** `GET /api/tipos-unidad`
+- **Unidades:** `GET /api/unidades`, `GET /api/unidades/{id}`, `POST`, `PUT` y cambio a fuera de servicio con `DELETE /api/unidades/{id}`
+- **Servicios de apoyo:** `GET /api/servicios-apoyo`, `GET /api/servicios-apoyo/{id}`, `POST`, `PUT` y desactivación lógica con `DELETE /api/servicios-apoyo/{id}`
 
 ### Salud
 
@@ -76,6 +77,7 @@ Los incidentes con estado `PENDIENTE` se agregan a una cola propia basada en nod
 - Los errores incluyen `message`, que consume el frontend. Se conservan los campos anteriores del error (`mensaje`, estado, fecha y ruta).
 - Todas las rutas `/api/**` requieren token, excepto login, registro y health. Los preflight OPTIONS se atienden mediante CORS.
 - `/api/usuarios` y `/api/usuarios/{id}` requieren `ADMINISTRADOR`. La lista y el detalle no exponen hashes.
+- La consulta de unidades, tipos de unidad y servicios de apoyo está disponible para ciudadano, operador y administrador. Las escrituras de unidades y catálogos requieren administrador.
 - El registro público admite ciudadano y operador. El rol por defecto es ciudadano y rechaza administrador. Los roles internos de Neon y del JWT son `CIUDADANO`, `OPERADOR` y `ADMINISTRADOR`; las respuestas públicas usan minúsculas para conservar el contrato del frontend.
 
 El alta administrativa `POST /api/usuarios` recibe `nombre`, `correo`, `telefono`, `rol`, `estado` y `password`. La contraseña es obligatoria y se guarda con BCrypt. El administrador puede crear otras cuentas desde este endpoint protegido.

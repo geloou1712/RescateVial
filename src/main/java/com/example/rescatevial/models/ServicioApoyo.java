@@ -4,6 +4,12 @@ public record ServicioApoyo(
         Long id,
         String nombre,
         String descripcion,
-        String telefono
+        String telefono,
+        String tipoServicio,
+        String direccion,
+        Double latitud,
+        Double longitud,
+        Integer capacidadAtencion,
+        Boolean activo
 ) {
 }
