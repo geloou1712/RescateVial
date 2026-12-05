@@ -30,13 +30,13 @@ public class UnidadController {
     }
 
     @GetMapping
-    @RequiereRol({"OPERADOR", "ADMINISTRADOR"})
+    @RequiereRol({"CIUDADANO", "OPERADOR", "ADMINISTRADOR"})
     public List<Unidad> listar() {
         return servicio.listar();
     }
 
     @GetMapping("/{id}")
-    @RequiereRol({"OPERADOR", "ADMINISTRADOR"})
+    @RequiereRol({"CIUDADANO", "OPERADOR", "ADMINISTRADOR"})
     public ResponseEntity<Unidad> buscarPorId(@PathVariable long id) {
         return servicio.buscarPorId(id)
                 .map(ResponseEntity::ok)
